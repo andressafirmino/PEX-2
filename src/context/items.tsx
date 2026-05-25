@@ -1,7 +1,8 @@
 import { createContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { MenuItemType, MenuType } from '../protocols';
-import { menuData } from '../data/menu';
+import { EMPTY_MENU } from '../protocols';
+import { productsService } from '../services';
 
 interface ItemsContextProps {
     menu: MenuType;
@@ -30,13 +31,33 @@ interface ItemsProviderProps {
 }
 
 export default function ItemsProvider({ children }: ItemsProviderProps) {
-    const [menu, setMenu] = useState<MenuType>({ desserts: [], drinks: [], snacks: [] });
+    const [menu, setMenu] = useState<MenuType>(EMPTY_MENU);
     const [selectedItems, setSelectedItems] = useState<MenuItemType[]>([]);
     const [selected, setSelected] = useState<boolean>(false);
     const [total, setTotal] = useState<number>(0);
 
     useEffect(() => {
-        setMenu(menuData);
+        let isMounted = true;
+
+        async function loadMenu() {
+            try {
+                const menuFromApi = await productsService.getProducts();
+
+                if (!isMounted) return;
+
+                setMenu(menuFromApi);
+            } catch (error) {
+                if (!isMounted) return;
+
+                console.error('Erro ao buscar produtos:', error);
+            }
+        }
+
+        loadMenu();
+
+        return () => {
+            isMounted = false;
+        };
     }, []);
 
     return (

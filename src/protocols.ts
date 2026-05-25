@@ -26,3 +26,9 @@ export type DrinksType = {
 export type SnacksType = {
     snack: MenuItemType;
 };
+
+export const EMPTY_MENU: MenuType = {
+    desserts: [],
+    drinks: [],
+    snacks: [],
+};
